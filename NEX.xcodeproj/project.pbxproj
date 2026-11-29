@@ -7,18 +7,31 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A001 /* NEXApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A101 /* NEXApp.swift */; };
+		A001 /* OnyxApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A101 /* OnyxApp.swift */; };
 		A002 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A102 /* Models.swift */; };
 		A003 /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = A103 /* Services.swift */; };
 		A004 /* AppViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A104 /* AppViews.swift */; };
+		A005 /* TranscriptCleaner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A106 /* TranscriptCleaner.swift */; };
+		A006 /* SpeechRecognitionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A107 /* SpeechRecognitionService.swift */; };
+		A007 /* SpeechSynthesisService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A108 /* SpeechSynthesisService.swift */; };
+		A008 /* NovaChatFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A109 /* NovaChatFlow.swift */; };
+		A009 /* VoiceConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A110 /* VoiceConversationView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A101 /* NEXApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NEXApp.swift; sourceTree = "<group>"; };
+		A101 /* OnyxApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnyxApp.swift; sourceTree = "<group>"; };
 		A102 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		A103 /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
 		A104 /* AppViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViews.swift; sourceTree = "<group>"; };
-		A105 /* NEX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = NEX.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A106 /* TranscriptCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptCleaner.swift; sourceTree = "<group>"; };
+		A107 /* SpeechRecognitionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognitionService.swift; sourceTree = "<group>"; };
+		A108 /* SpeechSynthesisService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechSynthesisService.swift; sourceTree = "<group>"; };
+		A109 /* NovaChatFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NovaChatFlow.swift; sourceTree = "<group>"; };
+		A110 /* VoiceConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceConversationView.swift; sourceTree = "<group>"; };
+		A111 /* Secrets.local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.local.xcconfig; sourceTree = "<group>"; };
+		A112 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
+		A113 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A105 /* ONYX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = ONYX.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -35,10 +48,18 @@
 		A201 /* NEX */ = {
 			isa = PBXGroup;
 			children = (
-				A101 /* NEXApp.swift */,
+				A101 /* OnyxApp.swift */,
 				A102 /* Models.swift */,
 				A103 /* Services.swift */,
 				A104 /* AppViews.swift */,
+				A106 /* TranscriptCleaner.swift */,
+				A107 /* SpeechRecognitionService.swift */,
+				A108 /* SpeechSynthesisService.swift */,
+				A109 /* NovaChatFlow.swift */,
+				A110 /* VoiceConversationView.swift */,
+				A111 /* Secrets.local.xcconfig */,
+				A112 /* Secrets.example.xcconfig */,
+				A113 /* Info.plist */,
 			);
 			path = NEX;
 			sourceTree = "<group>";
@@ -47,7 +68,7 @@
 			isa = PBXGroup;
 			children = (
 				A201 /* NEX */,
-				A105 /* NEX.app */,
+				A105 /* ONYX.app */,
 			);
 			sourceTree = "<group>";
 		};
@@ -67,8 +88,8 @@
 			dependencies = (
 			);
 			name = NEX;
-			productName = NEX;
-			productReference = A105 /* NEX.app */;
+			productName = ONYX;
+			productReference = A105 /* ONYX.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -113,10 +134,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A001 /* NEXApp.swift in Sources */,
+				A001 /* OnyxApp.swift in Sources */,
 				A002 /* Models.swift in Sources */,
 				A003 /* Services.swift in Sources */,
 				A004 /* AppViews.swift in Sources */,
+				A005 /* TranscriptCleaner.swift in Sources */,
+				A006 /* SpeechRecognitionService.swift in Sources */,
+				A007 /* SpeechSynthesisService.swift in Sources */,
+				A008 /* NovaChatFlow.swift in Sources */,
+				A009 /* VoiceConversationView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,19 +151,25 @@
 /* Begin XCBuildConfiguration section */
 		A601 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A111 /* Secrets.local.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2WJ596B749;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = NEX;
+				INFOPLIST_KEY_CFBundleDisplayName = ONYX;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ONYX uses the microphone so you can talk to Nova.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "ONYX turns your speech into text so Nova can understand what you ask.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_FILE = NEX/Info.plist;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nex.companion;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.angadkumar.onyx;
+				PRODUCT_NAME = ONYX;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -146,19 +178,25 @@
 		};
 		A602 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = A111 /* Secrets.local.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2WJ596B749;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = NEX;
+				INFOPLIST_KEY_CFBundleDisplayName = ONYX;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ONYX uses the microphone so you can talk to Nova.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "ONYX turns your speech into text so Nova can understand what you ask.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_FILE = NEX/Info.plist;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nex.companion;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.angadkumar.onyx;
+				PRODUCT_NAME = ONYX;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

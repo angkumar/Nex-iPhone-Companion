@@ -3,6 +3,12 @@ import SwiftData
 import UIKit
 
 @main struct OnyxApp: App {
+    init() {
+        #if DEBUG
+        KokoroSelfTest.runIfRequested()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup { RootView() }
             .modelContainer(for: [OnyxEvent.self, OnyxTask.self, OnyxReminder.self, BuddyProfile.self, ChatMessage.self, UserProfile.self])
@@ -30,8 +36,24 @@ struct RootView: View {
         }
         .tint(OnyxDesign.accent).foregroundStyle(OnyxDesign.ink).background(OnyxDesign.background).toolbarBackground(OnyxDesign.background, for: .tabBar)
         .preferredColorScheme(darkMode ? .dark : .light)
-        .onAppear { applyAppearance() }
+        .onAppear {
+            applyAppearance()
+            observeMemoryPressure()
+        }
         .onChange(of: darkMode) { _, _ in applyAppearance() }
+    }
+
+    /// Kokoro's model is the largest thing ONYX keeps in memory. When iOS asks for
+    /// space and nothing is playing, the weights are released and reloaded on the
+    /// next reply.
+    private func observeMemoryPressure() {
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in TTSManager.shared.releaseIdleResources() }
+        }
     }
 
     /// Applies the choice to the hosting window as well, so every view (and every
@@ -62,10 +84,7 @@ struct DemoLoginView: View {
                 Spacer()
                 VStack(spacing: 18) {
                     VStack(spacing: 16) {
-                        ZStack {
-                            Circle().fill(OnyxDesign.ink).frame(width: 76, height: 76)
-                            Image(systemName: "sparkles").font(.system(size: 27, weight: .light)).foregroundStyle(OnyxDesign.onInk)
-                        }
+                        OnyxMark(size: 76)
                         Text("ONYX").font(.system(size: 11, weight: .bold)).tracking(5).foregroundStyle(OnyxDesign.ink)
                     }
                     Text("A little more in sync.").font(.system(size: 30, weight: .semibold)).tracking(-0.5).multilineTextAlignment(.center)

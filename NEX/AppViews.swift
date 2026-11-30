@@ -50,15 +50,29 @@ struct OnyxSectionHeader: View {
     }
 }
 
+/// The ONYX mark. The asset catalog carries the ink version and a dark-mode
+/// variant, so the ring and sparkle invert with the rest of the interface.
+struct OnyxMark: View {
+    var size: CGFloat = 24
+
+    var body: some View {
+        Image("OnyxMark")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 struct BuddyAvatar: View {
     var size: CGFloat = 40
 
     var body: some View {
         ZStack {
-            Circle().fill(OnyxDesign.ink)
-            Image(systemName: "sparkles")
-                .font(.system(size: size * 0.36, weight: .light))
-                .foregroundStyle(OnyxDesign.onInk)
+            Circle().fill(OnyxDesign.card)
+            Circle().stroke(OnyxDesign.hairline, lineWidth: 1)
+            OnyxMark(size: size * 0.66)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -827,8 +841,7 @@ struct SettingsView: View {
     @AppStorage("onyx.profilePhoto") private var profilePhoto = ""
     @AppStorage("onyx.appearance.dark") private var darkMode = false
     @AppStorage(VoiceSettings.autoSpeakKey) private var autoSpeak = true
-    @AppStorage(VoiceSettings.rateKey) private var speechRate = VoiceSettings.defaultRate
-    @StateObject private var voicePreview = SystemSpeechSynthesizer()
+    @ObservedObject private var tts = TTSManager.shared
     @State private var notificationStatus = ""
     @State private var photoSelection: PhotosPickerItem?
     @State private var accountOpen = false
@@ -840,12 +853,6 @@ struct SettingsView: View {
     private var buddyName: String {
         let name = buddies.first?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return name.isEmpty ? "Nova" : name
-    }
-
-    private var rateLabel: String {
-        if speechRate < 0.45 { return "Slower" }
-        if speechRate > 0.55 { return "Faster" }
-        return "Natural"
     }
 
     var body: some View {
@@ -937,7 +944,6 @@ struct SettingsView: View {
                     }
                 }
             }
-            .onDisappear { voicePreview.stop() }
         }
     }
 
@@ -987,32 +993,40 @@ struct SettingsView: View {
                     }
                 }
                 .tint(OnyxDesign.accent)
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Speech rate").font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text(rateLabel).font(.caption).foregroundStyle(OnyxDesign.secondary)
+                NavigationLink { VoiceStudioView() } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Voice studio")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(OnyxDesign.ink)
+                            Text(voiceSummary)
+                                .font(.caption)
+                                .foregroundStyle(OnyxDesign.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(OnyxDesign.secondary)
                     }
-                    Slider(value: $speechRate, in: VoiceSettings.rateRange, step: 0.02)
-                        .tint(OnyxDesign.accent)
-                        .accessibilityLabel("Speech rate")
+                    .padding(13)
+                    .background(OnyxDesign.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                Button {
-                    voicePreview.speak("Hi, I'm \(buddyName). Here's how I sound when we talk. I can help you plan your day or think out loud.", rate: Float(speechRate))
-                } label: {
-                    Label("Hear a sample", systemImage: "play.circle")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(OnyxDesign.ink)
-                }
-                .buttonStyle(.plain)
-                LabeledContent("Voice", value: voicePreview.voiceDescription)
-                    .font(.caption)
-                    .foregroundStyle(OnyxDesign.secondary)
-                Text("For the most natural sound, download an Enhanced or Premium English voice in iOS Settings → Accessibility → Spoken Content → Voices.")
-                    .font(.caption2)
-                    .foregroundStyle(OnyxDesign.secondary)
+                .buttonStyle(PressableCardStyle())
             }
         }
+    }
+
+    /// One line that tells the person which engine and voice is active, and
+    /// whether Kokoro still needs its one-time model download.
+    private var voiceSummary: String {
+        if tts.engineKind == .apple {
+            return "Apple · \(tts.activeVoiceDescription). Choose the pace and hear a sample."
+        }
+        if case .installed = tts.modelStatus {
+            return "Kokoro · \(tts.activeVoiceDescription). Choose voices, speed and hear a sample."
+        }
+        return "Kokoro · model not installed. Install it to speak offline."
     }
 
     private var logOutButton: some View {

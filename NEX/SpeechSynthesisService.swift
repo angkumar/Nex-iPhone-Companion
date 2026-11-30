@@ -9,6 +9,15 @@ enum VoiceSettings {
     static let rateKey = "onyx.voice.rate"
     static let defaultRate: Double = 0.5
     static let rateRange: ClosedRange<Double> = 0.38...0.62
+
+    // Kokoro's settings live beside the Apple ones, so each engine remembers its
+    // own last choice.
+    static let engineKey = "onyx.voice.engine"
+    static let kokoroVoiceKey = "onyx.voice.kokoro.voice"
+    static let kokoroSpeedKey = "onyx.voice.kokoro.speed"
+    /// 1.0 is the model's natural pace.
+    static let defaultKokoroSpeed: Double = 1.0
+    static let kokoroSpeedRange: ClosedRange<Double> = 0.7...1.6
 }
 
 /// The interface the voice screen talks to. Keeping it this small means a remote

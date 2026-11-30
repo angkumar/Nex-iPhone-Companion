@@ -1,0 +1,312 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f8f8f7;
+  --color-paper-2: #f1f1ef;
+  --color-ink: #111111;
+  --color-ink-2: #777777;
+  --color-line: #e7e7e5;
+  --color-line-strong: #d7d7d4;
+  --color-dark: #101010;
+  --color-dark-2: #171717;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+
+  --radius-card: 14px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+  }
+
+  ::selection {
+    background-color: var(--color-ink);
+    color: #ffffff;
+  }
+
+  section[id],
+  div[id] {
+    scroll-margin-top: 92px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  input {
+    font-family: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+    background-size: 76px 76px;
+    -webkit-mask-image: radial-gradient(
+      120% 72% at 50% 0%,
+      #000 0%,
+      rgba(0, 0, 0, 0.4) 52%,
+      transparent 80%
+    );
+    mask-image: radial-gradient(
+      120% 72% at 50% 0%,
+      #000 0%,
+      rgba(0, 0, 0, 0.4) 52%,
+      transparent 80%
+    );
+  }
+
+  .display-1 {
+    font-size: clamp(2.9rem, 7.2vw, 5.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .display-2 {
+    font-size: clamp(2rem, 4.4vw, 3.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .prose-onyx {
+    font-size: 15.5px;
+    line-height: 1.68;
+    color: var(--color-ink-2);
+  }
+
+  @media (min-width: 768px) {
+    .prose-onyx {
+      font-size: 16.5px;
+      line-height: 1.7;
+    }
+  }
+}
+
+@keyframes onyx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: onyx-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes onyx-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade {
+  animation: onyx-fade 1.2s ease-out both;
+}
+
+/* Ambient background motion: slow, low-contrast, and purely decorative. */
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+.ambient-orb-light {
+  background-image: radial-gradient(
+    circle at center,
+    rgba(17, 17, 17, 0.06),
+    rgba(17, 17, 17, 0.022) 46%,
+    transparent 70%
+  );
+}
+
+.ambient-orb-dark {
+  background-image: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.03) 46%,
+    transparent 70%
+  );
+}
+
+.ambient-drift-a {
+  animation: onyx-drift-a 28s ease-in-out infinite;
+}
+
+.ambient-drift-b {
+  animation: onyx-drift-b 36s ease-in-out infinite;
+}
+
+.ambient-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+.ambient-orbit-outer {
+  width: min(660px, 86%);
+  animation: onyx-orbit 120s linear infinite;
+}
+
+.ambient-orbit-inner {
+  width: min(474px, 62%);
+  animation: onyx-orbit-reverse 76s linear infinite;
+}
+
+.ambient-spark {
+  position: absolute;
+  display: block;
+  animation: onyx-twinkle 9s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: onyx-float 11s ease-in-out infinite;
+}
+
+.animate-breathe {
+  animation: onyx-breathe 9s ease-in-out infinite;
+}
+
+@keyframes onyx-drift-a {
+  0%,
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.1);
+  }
+}
+
+@keyframes onyx-drift-b {
+  0%,
+  100% {
+    transform: translate3d(3%, 2%, 0) scale(1.07);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(1);
+  }
+}
+
+@keyframes onyx-orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes onyx-orbit-reverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@keyframes onyx-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+}
+
+@keyframes onyx-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes onyx-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}

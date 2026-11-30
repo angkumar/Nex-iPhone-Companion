@@ -317,8 +317,8 @@ final class VoiceConversationModel: ObservableObject {
     let conversationID: UUID
 
     private let recognition = SpeechRecognitionService()
-    private let synthesizer = SystemSpeechSynthesizer()
     private var context: ModelContext?
+    private var hasBoundServices = false
     private var subscriptions: Set<AnyCancellable> = []
     private var started = false
     private var isEnded = false
@@ -330,7 +330,6 @@ final class VoiceConversationModel: ObservableObject {
 
     init(conversationID: UUID) {
         self.conversationID = conversationID
-        bindServices()
     }
 
     // MARK: - Lifecycle
@@ -338,6 +337,10 @@ final class VoiceConversationModel: ObservableObject {
     @MainActor
     func begin(context: ModelContext) {
         self.context = context
+        if !hasBoundServices {
+            hasBoundServices = true
+            bindServices()
+        }
         if let name = (try? context.fetch(FetchDescriptor<BuddyProfile>()))?.first?.name,
            !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             buddyName = name
@@ -357,8 +360,8 @@ final class VoiceConversationModel: ObservableObject {
         resumeTask?.cancel()
         resumeTask = nil
         recognition.cancel()
-        synthesizer.stop()
-        synthesizer.onFinish = nil
+        TTSManager.shared.stop()
+        TTSManager.shared.onFinish = nil
         subscriptions.removeAll()
     }
 
@@ -375,7 +378,7 @@ final class VoiceConversationModel: ObservableObject {
             phase = .idle
             hint = "Listening stopped. Tap to speak."
         } else if phase == .speaking {
-            synthesizer.stop()
+            TTSManager.shared.stop()
             phase = .idle
             hint = nil
         }
@@ -508,7 +511,7 @@ final class VoiceConversationModel: ObservableObject {
     @MainActor
     func stopSpeaking() {
         guard phase == .speaking else { return }
-        synthesizer.stop()
+        TTSManager.shared.stop()
         phase = .idle
         hint = nil
         continueListening()
@@ -516,7 +519,7 @@ final class VoiceConversationModel: ObservableObject {
 
     @MainActor
     private func interruptAndListen() {
-        synthesizer.stop()
+        TTSManager.shared.stop()
         phase = .idle
         hint = nil
         continueListening(after: 0.05)
@@ -549,11 +552,7 @@ final class VoiceConversationModel: ObservableObject {
             return
         }
         phase = .speaking
-        synthesizer.speak(text, rate: Float(clampedRate))
-        if !synthesizer.isSpeaking {
-            phase = .idle
-            continueListening()
-        }
+        TTSManager.shared.speak(text)
     }
 
     // MARK: - Presentation
@@ -608,6 +607,7 @@ final class VoiceConversationModel: ObservableObject {
 
     // MARK: - Services
 
+    @MainActor
     private func bindServices() {
         recognition.$levels
             .sink { [weak self] levels in self?.levels = levels }
@@ -637,7 +637,7 @@ final class VoiceConversationModel: ObservableObject {
                 }
             }
             .store(in: &subscriptions)
-        synthesizer.onFinish = { [weak self] in
+        TTSManager.shared.onFinish = { [weak self] in
             guard let self, self.phase == .speaking else { return }
             self.phase = .idle
             self.hint = nil
@@ -660,11 +660,6 @@ final class VoiceConversationModel: ObservableObject {
         UserDefaults.standard.object(forKey: VoiceSettings.autoSpeakKey) as? Bool ?? true
     }
 
-    private var clampedRate: Double {
-        let stored = UserDefaults.standard.double(forKey: VoiceSettings.rateKey)
-        let rate = stored > 0 ? stored : VoiceSettings.defaultRate
-        return min(max(rate, VoiceSettings.rateRange.lowerBound), VoiceSettings.rateRange.upperBound)
-    }
 }
 
 // MARK: - Components

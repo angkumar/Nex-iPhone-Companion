@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment
+.env
+.env.local
+
+# Locally captured early-access submissions
+data/

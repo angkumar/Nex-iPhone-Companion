@@ -49,15 +49,26 @@ The interface is deliberately monochrome — white paper, true-black ink, quiet 
 - Live transcription uses Apple's Speech framework with `AVAudioEngine` audio capture; the partial transcript is shown as you speak, with an animated monochrome waveform driven by real microphone levels.
 - Before a request reaches Nova, `TranscriptCleaner` removes **only** standalone filler words ("um", "uh", "er", "hmm"), repairs spacing and end punctuation, and leaves numbers, dates, times and names untouched.
 - Voice uses the **same** `NovaChatFlow` as text chat: the same system prompt, the same tool schemas, the same `ToolExecutor` validation and the same SwiftData writes. A spoken exchange is saved into the current Buddy conversation, so it also appears in the text transcript.
-- Nova's reply is spoken with `AVSpeechSynthesizer` using the original en-US voice: **Aaron** when installed, then **Alex**, then the highest-quality en-US voice and alphabetical order. Novelty voices and Personal Voice are excluded from automatic selection. Settings shows the active voice and its quality. A new reply always stops the previous one; tapping the microphone while Nova is speaking interrupts the speech and starts listening, and **Stop speaking** silences Nova and returns to listening.
+- Nova's reply is spoken through `TTSManager`, which can use **Kokoro-82M** (neural, on device) or Apple's `AVSpeechSynthesizer`. The Apple engine keeps the original en-US voice: **Aaron** when installed, then **Alex**, then the highest-quality en-US voice and alphabetical order. Novelty voices and Personal Voice are excluded from automatic selection. A new reply always stops the previous one; tapping the microphone while Nova is speaking interrupts the speech and starts listening, and **Stop speaking** silences Nova and returns to listening.
 - **Hands-free by default:** after 1 second of silence the turn is sent automatically — no button needed. Nova answers aloud, then the microphone reopens about 50 ms after the reply finishes, so the conversation continues like a phone call with a secretary until **End conversation** is tapped.
 - States are explicit: connecting, listening, thinking, speaking, permission denied, and failure. Denial shows an explanation with an **Open Settings** action, recognition failures offer a retry, and **Cancel take** discards a recording without sending it.
 - Leaving the app pauses the loop (stopping audio and the microphone) and returning resumes it; the microphone is released when the screen closes.
-- Settings → **Voice** controls whether replies are spoken and the speech rate, with a sample and the active voice/quality. A caption points to iOS Settings → Accessibility → Spoken Content → Voices for downloading an Enhanced or Premium English voice.
+- Settings → **Voice** controls whether replies are spoken and opens the **voice studio**, which picks the engine, voice, pace, model install and sample.
 
-### Planned: a natural cloud voice (not implemented)
+### Kokoro-82M neural voice (on device)
 
-The on-device voice is free, private and works offline, but even Apple's best voice is less expressive than a neural cloud voice. `SpeechSynthesizing` already isolates `speak`/`stop`/`onFinish`, so a remote implementation can be added without touching the voice screen. None of this is wired up yet.
+- The voice studio (Settings → Voice → **Voice studio**) selects **Kokoro** or **Apple**, picks one of 28 Kokoro voices, sets the pace, installs or removes the model and plays a sample through the same `TTSManager` path Nova's replies use.
+- Kokoro-82M runs locally via [kokoro-ios](https://github.com/mlalma/kokoro-ios) on MLX Swift. The weights are **not** bundled: the studio downloads `kokoro-v1_0.safetensors` (327 MB) and `voices.npz` (14 MB) once into Application Support, reports progress, and validates the safetensors header before the model is used, so a truncated download becomes a normal error instead of a crash in Kokoro's forced weight load.
+- After that one-time install, speech generation is fully offline. Text and audio never leave the device, and there is no API key, account or paid service involved.
+- Long replies are split on sentence boundaries by `KokoroTextChunker` and synthesised chunk by chunk on a background task, then queued back to back on an `AVAudioEngine` player node, so the UI is never blocked and the reply still sounds continuous.
+- One `KokoroRuntime` is loaded per app session and reused. Recently generated chunks are cached, so replaying a sample or repeating a phrase does not regenerate audio. Weights are released on a memory warning while idle and reloaded on demand.
+- Speaking speed maps to Kokoro's own multiplier (0.70×–1.60×); the Apple engine keeps its separate `AVSpeechUtterance` rate.
+- Everything degrades to Apple's voice, with an explanatory notice, when the model isn't installed, the device has no usable Metal GPU (including the iOS Simulator), or synthesis fails before any audio plays. Stopping, audio interruptions (calls, unplugged headphones) and closing the voice screen cancel generation and release the audio session.
+- **Requirements:** iOS 18.0 or later (the package's minimum) and a real iPhone or iPad for Kokoro itself.
+
+### Planned: an optional cloud voice (not implemented)
+
+Kokoro-82M now gives ONYX a neural voice that is free, private and offline. A cloud voice would only add expressiveness or languages the 82M model lacks, at the cost of latency and privacy. `SpeechEngine` already isolates `prepare`/`speak`/`stop`/`onFinish`, so a third implementation can be added without touching any screen. None of this is wired up.
 
 **Recommended:** Deepgram Aura TTS — streaming, low latency, a range of voices, usage-based pricing, and the same vendor family if speech recognition ever moves off Apple. It requires a backend proxy; the API key must never ship in the app. Verify current voice IDs and pricing in the Deepgram dashboard before implementing.
 
@@ -65,7 +76,7 @@ The on-device voice is free, private and works offline, but even Apple's best vo
 
 **Plan**
 1. Add a small proxy endpoint (Cloudflare Worker or the existing `BackendAIService` host) holding the provider key. The app sends only text plus the chosen voice ID; the proxy returns `audio/mpeg`.
-2. Add `RemoteSpeechSynthesizer: SpeechSynthesizing` using `AVPlayer`/`AVAudioPlayer`: start on the first sentence/chunk, cancel both request and player on `stop`, and call `onFinish` exactly once.
+2. Add a `RemoteSpeechEngine: SpeechEngine` using `AVPlayer`/`AVAudioPlayer`: start on the first sentence/chunk, cancel both request and player on `stop`, and call `onFinish` exactly once.
 3. Choose a provider voice and keep `SystemSpeechSynthesizer` as the offline fallback and as an explicit **On-device voice** choice.
 4. Cache short fixed phrases, cap characters per reply, and measure p50/p95 time-to-first-audio plus cost per turn.
 5. Make the remote voice an opt-in **Natural voice (online)** setting with a privacy note: reply text may contain calendar details and leaves the device.
@@ -96,7 +107,7 @@ The on-device voice is free, private and works offline, but even Apple's best vo
   - **Account** — display name and email.
   - **Your buddy** — name, personality, communication style, personal instructions.
   - **Notifications** — allow toggle, quiet-hours screen (start/end hour pickers), and a "Send a test notification" action with status feedback.
-  - **Voice** — speak-replies toggle, speech-rate slider, a "Hear a sample" action, and the active voice/quality.
+  - **Voice** — speak-replies toggle and a link to the voice studio (engine, voice, speed, model, sample).
   - **Preferences** — week start, current time zone, and the active assistant model.
 - Log out.
 
@@ -182,7 +193,16 @@ NEX/
 │                       NotificationService
 ├── NovaChatFlow.swift  One Nova turn shared by text and voice: persistence, context, tools, reply
 ├── SpeechRecognitionService.swift  Live transcription, permissions, audio session, mic levels
-├── SpeechSynthesisService.swift    `SpeechSynthesizing` plus the on-device AVSpeechSynthesizer voice
+├── SpeechSynthesisService.swift    Apple's AVSpeechSynthesizer voice, shared prefs, Markdown cleanup
+├── SpeechEngine.swift              `SpeechEngine` protocol, engine kinds, requests and metrics
+├── AppleSpeechEngine.swift         AVSpeechSynthesizer behind the `SpeechEngine` protocol
+├── KokoroSpeechEngine.swift        Kokoro synthesis, chunked AVAudioEngine playback, chunk cache
+├── KokoroRuntime.swift             Kokoro-82M / MLX loading, inference and the 28-voice catalog
+├── KokoroModelStore.swift          One-time model download, header validation and storage
+├── KokoroTextChunker.swift         Sentence-aware chunking for long replies
+├── TTSManager.swift                Active engine, model lifecycle, fallback and playback state
+├── VoiceStudioView.swift           Voice studio: engine, voice, speed, model install, sample
+├── KokoroSelfTest.swift            DEBUG-only on-device verification harness
 ├── TranscriptCleaner.swift         Deterministic filler and punctuation cleanup for dictated text
 ├── VoiceConversationView.swift     Full-screen voice UI, waveform and its state model
 ├── Info.plist                      Plist merge input; holds only the `$(GROQ_API_KEY)` reference
@@ -220,6 +240,8 @@ Event categories: School, Test, Homework, Activity, Personal, Appointment, Other
 
 - **Demo auth only.** No accounts, no backend, no sync, no APNs.
 - **The API key is client-side.** See the warning above.
+- **Kokoro needs iOS 18.0 and a physical device.** The deployment target was raised from 17.0 to 18.0 for the package, and MLX does not run in the iOS Simulator, where ONYX falls back to Apple's voice.
+- **The Kokoro model is a 341 MB download.** It is not in the repository; the voice studio installs it on first use, and speech is offline only after that finishes.
 - **Chat writes apply immediately, with no undo.** There is no approval step and no way to reverse a delete; Nova only reports what it wrote. `complete_task` is the careful one — it asks which task to finish when more than one open task matches.
 - **One chat session per launch.** Messages are stored with a conversation ID that is generated per view instance, so earlier transcripts remain in the database but aren't shown in a conversation list. Voice shares the current Buddy conversation.
 - **No edit or detail screens.** Events and tasks can be created and completed/deleted, but not opened and edited. All-day and importance fields exist in the model without UI.
@@ -228,7 +250,7 @@ Event categories: School, Test, Homework, Activity, Personal, Appointment, Other
 - **Calendar is month-only.** No week or day view, and no recurring events.
 - **No EventKit integration.** ONYX does not read or write the device calendar, so it is a silo.
 - **Voice needs permission, a microphone and usually a network.** Recognition is Apple's and may use the service, so a connection can be required; offline it stops with a retry state instead of failing silently. The simulator routes audio through the Mac, so test the real experience on a device.
-- **On-device text-to-speech only.** `SpeechSynthesizing` is the seam for a cloud voice, but none is wired in yet.
+- **On-device text-to-speech only.** `SpeechEngine` is the seam for a cloud voice, but none is wired in yet.
 - **The nudge doesn't exist yet.** Nova only acts when spoken to; nothing in the app decides what you should do next or follows up when you don't.
 - **No automated tests.** There is no unit or UI test target; the voice smoke test above is the current regression check.
 
@@ -284,4 +306,4 @@ This is the part that decides whether ONYX is a nicer capture tool or a product 
 
 ## Built with
 
-SwiftUI · SwiftData · UserNotifications · PhotosUI · Speech · AVFoundation (`AVSpeechSynthesizer`) · Groq chat completions (OpenAI-compatible tool calling) — no third-party packages.
+SwiftUI · SwiftData · UserNotifications · PhotosUI · Speech · AVFoundation (`AVSpeechSynthesizer`, `AVAudioEngine`) · Groq chat completions (OpenAI-compatible tool calling) · [kokoro-ios](https://github.com/mlalma/kokoro-ios) with MLX Swift for on-device Kokoro-82M speech.

@@ -1,0 +1,47 @@
+Vercel Web Analytics Installation and Configuration
+=====================================================
+
+Successfully installed and configured Vercel Web Analytics for the ONYX iPhone Companion site.
+
+## Changes Made
+
+### 1. Package Installation
+- Installed `@vercel/analytics` version 2.0.1
+- Used Bun package manager (project's existing package manager)
+- Package added to dependencies in package.json
+
+### 2. Code Configuration
+Modified: `app/layout.tsx`
+- Added import statement: `import { Analytics } from "@vercel/analytics/next";`
+- Added `<Analytics />` component inside the `<body>` tag, after the main content
+- Placement follows the official Vercel documentation for Next.js App Router
+
+### 3. Verification
+- TypeScript type checking passed without errors
+- Production build completed successfully (Next.js 16.4.6)
+- All 8 static pages generated correctly
+- No linting or compilation errors introduced
+
+## Implementation Details
+
+The installation followed the latest official Vercel documentation (fetched from https://vercel.com/docs/analytics/quickstart):
+- Used the Next.js App Router specific implementation (`@vercel/analytics/next`)
+- Placed the Analytics component at the end of the body tag, as recommended
+- Preserved all existing code structure and functionality
+- Maintained the project's existing code style and formatting
+
+## Files Modified
+
+1. `onyx-site/package.json` - Added @vercel/analytics dependency
+2. `onyx-site/app/layout.tsx` - Added Analytics import and component
+3. `onyx-site/bun.lock` - Updated with new dependency information
+
+## Next Steps
+
+To complete the setup and start collecting analytics:
+1. Deploy this code to Vercel
+2. Enable Web Analytics in the Vercel dashboard (Analytics section)
+3. After deployment, analytics will be automatically tracked
+4. Verify by checking for `/_vercel/insights/*` routes in the Network tab
+
+The implementation is production-ready and follows Vercel's official best practices for Next.js App Router applications.

@@ -28,12 +28,12 @@ export function Privacy() {
         <Reveal>
           <div className="lg:sticky lg:top-28">
             <p className="eyebrow">Privacy &amp; trust</p>
-            <h2 className="mt-5 max-w-[380px] text-[clamp(1.85rem,3.4vw,2.7rem)] font-medium leading-[1.06] tracking-[-0.035em]">
+            <h2 className="mt-5 max-w-[420px] text-[clamp(2.05rem,3.6vw,3.05rem)] font-medium leading-[1.08] tracking-[-0.035em]">
               Your information deserves thoughtful handling.
             </h2>
             <Link
               href="/privacy"
-              className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:decoration-ink"
+              className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-4 transition-colors hover:decoration-ink"
             >
               Read the privacy policy
               <ArrowUpRight size={14} strokeWidth={1.8} />
@@ -48,19 +48,15 @@ export function Privacy() {
                 key={item.title}
                 className="grid gap-2 border-b border-line py-6 sm:grid-cols-[168px_1fr] sm:gap-8 sm:py-7"
               >
-                <dt className="text-[14px] font-medium tracking-[-0.01em]">
+                <dt className="text-[16px] font-medium tracking-[-0.01em]">
                   {item.title}
                 </dt>
-                <dd className="text-[14px] leading-[1.68] text-ink-2">
+                <dd className="text-[15.5px] leading-[1.68] text-ink-2">
                   {item.body}
                 </dd>
               </div>
             ))}
           </dl>
-
-          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7c7c77]">
-            SwiftUI · SwiftData · Hosted model inference
-          </p>
         </Reveal>
       </div>
     </section>

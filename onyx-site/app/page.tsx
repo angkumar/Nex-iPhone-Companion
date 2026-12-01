@@ -2,9 +2,8 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { NovaSection } from "@/components/NovaSection";
 import { Features } from "@/components/Features";
-import { EarlyAccess } from "@/components/EarlyAccess";
-import { Philosophy } from "@/components/Philosophy";
 import { Privacy } from "@/components/Privacy";
+import { About } from "@/components/About";
 import { Footer } from "@/components/Footer";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
@@ -26,9 +25,8 @@ export default function HomePage() {
         <Hero />
         <NovaSection />
         <Features />
-        <EarlyAccess />
-        <Philosophy />
         <Privacy />
+        <About />
       </main>
       <Footer />
 

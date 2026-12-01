@@ -7,13 +7,13 @@ const columns = [
     heading: "Product",
     links: [
       { label: "Today", href: "#today" },
-      { label: "Nova", href: "#nova" },
       { label: "Planner", href: "#planner" },
       { label: "Calendar", href: "#calendar" },
+      { label: "Nova", href: "#nova" },
     ],
   },
   {
-    heading: "Company",
+    heading: "About",
     links: [
       { label: "About", href: "#about" },
       { label: "Early access", href: "#early-access" },
@@ -36,7 +36,7 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:gap-12">
           <div>
             <Wordmark />
-            <p className="mt-5 max-w-[250px] text-[13px] leading-[1.65] text-ink-2">
+            <p className="mt-5 max-w-[270px] text-[14.5px] leading-[1.65] text-ink-2">
               A personal AI assistant for iPhone. Built natively, in early
               access.
             </p>
@@ -44,7 +44,7 @@ export function Footer() {
 
           {columns.map((column) => (
             <div key={column.heading}>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink">
                 {column.heading}
               </p>
               <ul className="mt-4 space-y-2.5">
@@ -58,14 +58,14 @@ export function Footer() {
                           href={link.href}
                           target="_blank"
                           rel="noreferrer noopener"
-                          className="text-[13px] text-ink-2 transition-colors hover:text-ink"
+                          className="text-[14.5px] text-ink-2 transition-colors hover:text-ink"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="text-[13px] text-ink-2 transition-colors hover:text-ink"
+                          className="text-[14.5px] text-ink-2 transition-colors hover:text-ink"
                         >
                           {link.label}
                         </Link>
@@ -79,11 +79,11 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7c7c77]">
+          <p className="text-[13.5px] text-[#7c7c77]">
             © 2026 ONYX. All rights reserved.
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7c7c77]">
-            Made for iPhone · Pre-release
+          <p className="text-[13.5px] text-[#7c7c77]">
+            Founded by Angad Kumar
           </p>
         </div>
       </div>

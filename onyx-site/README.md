@@ -1,7 +1,8 @@
 # ONYX — official landing page
 
 The marketing site and early-access list for ONYX, a personal AI assistant for
-iPhone. Built as a single, responsive page with a real waitlist endpoint.
+iPhone. Built as a single, responsive page with the request-access form in the
+hero and a real waitlist endpoint behind it.
 
 ## Stack
 
@@ -31,16 +32,13 @@ Copy `.env.example` to `.env.local` before deploying, and set
 app/
   page.tsx              Section order for the landing page
   privacy/page.tsx      Plain-language privacy policy
-  api/waitlist/route.ts POST endpoint: validation, rate limit, dedupe
   layout.tsx            Fonts, metadata, theme colour, skip link
   sitemap.ts robots.ts
 components/
-  Navbar, Hero, FilmButton, DeviceFrame, Problem, NovaSection,
-  Features, Philosophy, Privacy, EarlyAccess, WaitlistForm, Footer,
-  Reveal, Wordmark
+  Navbar, Hero, HeroShowcase, DeviceFrame, AppScreens, NovaSection,
+  Features, Privacy, About, WaitlistForm, Footer, Reveal, Wordmark
 lib/
-  site.ts               Site URL, nav, links and screenshot metadata
-  waitlist.ts           Server-side store (JSONL + optional webhook mirror)
+  site.ts               Site URL, nav, Formspree ID, screenshot metadata
   ui.ts cx.ts           Shared class strings and helpers
 public/
   screens/              Real ONYX screenshots (see below)
@@ -48,41 +46,25 @@ public/
   og.png                Social sharing image
 ```
 
-## The waitlist
+## The early-access form
 
-`POST /api/waitlist` accepts `{ name?, email, source? }`:
+The hero form submits straight to Formspree with `@formspree/react`, so there is
+no server route, database or mail credential to run:
 
-- Rejects malformed emails and unknown content types with a useful message.
-- Rate limits a client to 6 requests per 10 minutes.
-- Normalises the email, ignores duplicates and reports `status: "existing"`
-  instead of creating a second row.
-- Uses a hidden honeypot field; filled honeypots get a generic success and are
-  not stored.
-- Appends accepted signups to `data/waitlist.jsonl` (mode `0600`), which is
-  gitignored.
+- `formspreeFormId` in `lib/site.ts` holds the form ID (`xaeogvqa`). Change it
+there if the form is replaced.
+- `components/WaitlistForm.tsx` calls `useForm()`, shows field and form errors
+from `state.errors` (technical codes are mapped to plain copy), ignores double
+submits, and renders its own success card.
+- Spam: Formspree's `_gotcha` honeypot is submitted in a `hidden` field, so it
+stays out of layout, tab order and the accessibility tree while Formspree's
+filtering still sees it.
+- Every submission carries `source: "ONYX landing page"` so entries are labelled
+in the dashboard.
 
-The form shows real loading, error and success states. If the write fails, the
-API returns `503` and the UI says so — it never reports a success it did not get.
-
-### Production persistence
-
-The default file store works on a normal Node host (VPS, Docker, `next start`).
-Vercel's serverless filesystem is read-only, so on Vercel you must set
-`WAITLIST_WEBHOOK_URL` to a durable sink. Every stored signup is POSTed there as
-`{ email, name, source, createdAt }` with an optional
-`Authorization: Bearer $WAITLIST_WEBHOOK_TOKEN`. Point it at a waitlist provider,
-a database function, or your own endpoint.
-
-For a provider-backed waitlist, the simplest production swap is to replace
-`addToWaitlist()` in `lib/waitlist.ts` with the provider's server SDK call and
-keep `route.ts` unchanged. Credentials belong in server-only environment
-variables (never `NEXT_PUBLIC_*`) — nothing secret is referenced in client code.
-
-If the file write fails, the request fails loudly:
-
-```
-[waitlist] could not persist the submission …
-```
+Submissions and notification emails are handled by Formspree; the site holds no
+credentials and needs no environment variables for the form. If Formspree cannot
+be reached the form says so rather than reporting a success it did not get.
 
 ## Screenshots and brand assets
 
@@ -98,10 +80,11 @@ with CSS instead:
 | `onyx-nova.png` | Nova voice conversation |
 | `onyx-nova-detail.png` | Detail crop of the same conversation |
 
-No screenshot was generated or reconstructed. Planner and Calendar appear as
-interface notes rather than screenshots because no capture of those tabs was
-available — replace `PlannerVisual` / `CalendarVisual` in
-`components/Features.tsx` with real captures when they exist.
+`components/AppScreens.tsx` draws the Planner and Calendar screens in code, to
+the same scale and type as the shipped tabs, because no capture of those tabs
+existed. They are renderings of the UI, not camera-roll screenshots — swap in
+real captures (add entries to `screens` in `lib/site.ts` and pass them to
+`DeviceFrame`) once they exist.
 
 `public/og.png` is a 1200×630 social card rendered from the same palette and type
 scale as the site. Re-export it if the positioning line changes.

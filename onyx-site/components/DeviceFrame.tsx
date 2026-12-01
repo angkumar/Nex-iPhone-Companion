@@ -24,13 +24,16 @@ export function DeviceFrame({
   size = "lg",
   className,
   priority = false,
+  children,
 }: {
-  screen: keyof typeof screens;
+  /** A capture from `screens`, or pass `children` to draw a screen instead. */
+  screen?: keyof typeof screens;
   size?: DeviceSize;
   className?: string;
   priority?: boolean;
+  children?: React.ReactNode;
 }) {
-  const shot = screens[screen];
+  const shot = screen ? screens[screen] : null;
   const sizing = frame[size];
 
   return (
@@ -66,15 +69,18 @@ export function DeviceFrame({
               sizing.screen,
             )}
           >
-            <Image
-              src={shot.src}
-              alt={shot.alt}
-              width={shot.width}
-              height={shot.height}
-              priority={priority}
-              sizes={size === "lg" ? "(max-width: 640px) 266px, 320px" : "244px"}
-              className="block h-auto w-full"
-            />
+            {children ??
+              (shot ? (
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={shot.width}
+                  height={shot.height}
+                  priority={priority}
+                  sizes={size === "lg" ? "(max-width: 640px) 266px, 320px" : "244px"}
+                  className="block h-auto w-full"
+                />
+              ) : null)}
           </div>
         </div>
       </div>

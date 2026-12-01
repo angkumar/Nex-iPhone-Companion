@@ -58,7 +58,7 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-[13.5px] text-ink-2 transition-colors duration-200 hover:text-ink"
+              className="text-[15px] text-ink-2 transition-colors duration-200 hover:text-ink"
             >
               {link.label}
             </a>
@@ -94,7 +94,7 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="border-b border-line py-4 text-[15px] text-ink"
+                className="border-b border-line py-4 text-[16.5px] text-ink"
               >
                 {link.label}
               </a>

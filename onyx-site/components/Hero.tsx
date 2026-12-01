@@ -1,8 +1,8 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { Ambient } from "@/components/Ambient";
 import CursorRingField from "@/components/CursorRingField";
 import { HeroShowcase } from "@/components/HeroShowcase";
-import { buttonPrimary, buttonSecondary } from "@/lib/ui";
+import { WaitlistForm } from "@/components/WaitlistForm";
 
 export function Hero() {
   return (
@@ -20,14 +20,14 @@ export function Hero() {
       {/* Pointer-reactive capsule field, faded out at the hero's edges. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-70 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_14%,#000_62%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,transparent_0%,#000_14%,#000_62%,transparent_100%)]"
       >
         <CursorRingField background="transparent" />
       </div>
 
       <div className="container-page relative">
-        <div className="mx-auto flex max-w-[900px] flex-col items-center text-center">
-          <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-2 backdrop-blur">
+        <div className="mx-auto flex max-w-[940px] flex-col items-center text-center">
+          <p className="animate-rise inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-2 backdrop-blur">
             <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />
             Early access
             <span className="text-[#c3c3bf]" aria-hidden="true">
@@ -37,14 +37,14 @@ export function Hero() {
           </p>
 
           <h1
-            className="display-1 animate-rise mt-7 max-w-[820px]"
+            className="display-1 animate-rise mt-7 max-w-[860px]"
             style={{ animationDelay: "80ms" }}
           >
             Your day, under control.
           </h1>
 
           <p
-            className="animate-rise mt-6 max-w-[520px] text-balance text-[16px] leading-[1.65] text-ink-2 sm:text-[17.5px]"
+            className="animate-rise mt-6 max-w-[600px] text-balance text-[18px] leading-[1.6] text-ink-2 sm:text-[20px]"
             style={{ animationDelay: "160ms" }}
           >
             A personal assistant for your schedule and tasks. Ask in plain words;
@@ -52,17 +52,21 @@ export function Hero() {
           </p>
 
           <div
-            className="animate-rise mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row"
+            id="early-access"
+            className="animate-rise mt-9 w-full max-w-[580px] scroll-mt-28"
             style={{ animationDelay: "240ms" }}
           >
-            <a href="#early-access" className={`${buttonPrimary} w-full sm:w-auto`}>
-              Get early access
-              <ArrowRight size={15} strokeWidth={1.9} />
-            </a>
-            <a href="#features" className={`${buttonSecondary} w-full sm:w-auto`}>
-              See how it works
-            </a>
+            <WaitlistForm />
           </div>
+
+          <a
+            href="#nova"
+            className="animate-rise mt-8 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-ink-2 underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+            style={{ animationDelay: "300ms" }}
+          >
+            See how it works
+            <ArrowDown size={14} strokeWidth={1.8} />
+          </a>
         </div>
 
         <HeroShowcase />

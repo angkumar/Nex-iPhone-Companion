@@ -23,6 +23,9 @@ export const footerLinks = [
 export const projectRepository =
   "https://github.com/angkumar/Nex-iPhone-Companion";
 
+/** Formspree form ID behind the hero's early-access form. */
+export const formspreeFormId = "xaeogvqa";
+
 /** Screens are real captures from the current ONYX build. */
 export const screens = {
   today: {

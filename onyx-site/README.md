@@ -9,7 +9,7 @@ hero and a real waitlist endpoint behind it.
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS 4
 - Framer Motion for restrained entrance transitions
-- Geist / Geist Mono via `next/font`
+- Schibsted Grotesk via `next/font` (one family for all text, including labels)
 - Lucide icons
 
 ## Run

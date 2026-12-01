@@ -1,17 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
+/**
+ * One family for every word on the page. A grotesk with squarer bowls, wider
+ * apertures and a single-storey-ish `g`, so the type reads as chosen rather than
+ * inherited from a starter template. The `font-mono` utility resolves to the
+ * same face on purpose: there is no second typeface on this site.
+ */
+const onyxSans = Schibsted_Grotesk({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-onyx",
   display: "swap",
 });
 
@@ -74,7 +74,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={onyxSans.variable}>
       <body className="bg-paper font-sans text-ink antialiased">
         <a
           href="#main"

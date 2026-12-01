@@ -125,7 +125,7 @@ export function Features() {
                 >
                   <Reveal>
                     <p className="eyebrow">{feature.name}</p>
-                    <h3 className="mt-4 max-w-[460px] text-[29px] font-medium leading-[1.1] tracking-[-0.032em] sm:text-[35px]">
+                    <h3 className="mt-4 max-w-[460px] text-[30px] font-medium leading-[1.1] tracking-[-0.026em] sm:text-[36px]">
                       {feature.title}
                     </h3>
 
@@ -133,7 +133,7 @@ export function Features() {
                       {feature.points.map((point) => (
                         <li
                           key={point}
-                          className="flex items-start gap-3 border-b border-line py-3.5 text-[15.5px] leading-[1.55] text-ink-2"
+                          className="flex items-start gap-3 border-b border-line py-4 text-[16.5px] leading-[1.55] text-ink-2"
                         >
                           <span
                             aria-hidden="true"
